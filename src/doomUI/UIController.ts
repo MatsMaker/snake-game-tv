@@ -1,5 +1,17 @@
 import { UIView } from './UIView';
 
+/**
+ * UI-specific configuration options
+ */
+export interface DoomUIOptions {
+  /** Canvas element ID */
+  canvasId: string;
+  /** Game root container ID */
+  gameRootId: string;
+  /** UI root container ID */
+  uiRootId: string;
+}
+
 interface UIControllerCallbacks {
   onStartGame: () => void;
   onCancelGame: () => void;
@@ -12,10 +24,10 @@ interface UIControllerCallbacks {
  * Separates UI concerns from game logic
  */
 export class UIController {
-  private uiRootId: string;
-  private gameRootId: string;
-  private callbacks: UIControllerCallbacks;
-  private currentUIElement: Element | null;
+  protected uiRootId: string;
+  protected gameRootId: string;
+  protected callbacks: UIControllerCallbacks;
+  protected currentUIElement: Element | null;
 
   constructor(
     uiRootId: string,
@@ -31,7 +43,7 @@ export class UIController {
   /**
    * Clear the UI root container
    */
-  private clearUIRoot(): void {
+  protected clearUIRoot(): void {
     const uiRoot = document.getElementById(this.uiRootId);
     if (uiRoot) {
       UIView.clear(uiRoot);
@@ -42,7 +54,7 @@ export class UIController {
   /**
    * Show a UI component in the UI root
    */
-  private showComponent(component: () => HTMLElement): Element | null {
+  protected showComponent(component: () => HTMLElement): Element | null {
     this.clearUIRoot();
     const uiRoot = document.getElementById(this.uiRootId);
     if (!uiRoot) {
@@ -57,7 +69,7 @@ export class UIController {
   /**
    * Set display style for an element
    */
-  private setDisplay(elementId: string, value: string): void {
+  protected setDisplay(elementId: string, value: string): void {
     const el = document.getElementById(elementId);
     if (el) {
       el.style.display = value;
@@ -67,7 +79,7 @@ export class UIController {
   /**
    * Show the welcome screen with start/cancel/help buttons
    */
-  showWelcomeScreen(): void {
+  public showWelcomeScreen(): void {
     this.showComponent(UIView.WelcomeScreen);
     this.bindStartButton();
     this.bindCancelButton();
@@ -78,7 +90,7 @@ export class UIController {
   /**
    * Show the help screen
    */
-  showHelpScreen(): void {
+  public showHelpScreen(): void {
     this.showComponent(UIView.HelpScreen);
     this.bindBackFromHelpButton();
   }
@@ -86,7 +98,7 @@ export class UIController {
   /**
    * Show the pre-game ad screen
    */
-  showPreGameScreen(): void {
+  public showPreGameScreen(): void {
     this.showComponent(UIView.PreGameScreen);
     this.hideGameRoot();
   }
@@ -94,7 +106,7 @@ export class UIController {
   /**
    * Hide the UI and show the game
    */
-  showGame(): void {
+  public showGame(): void {
     this.clearUIRoot();
     this.showGameRoot();
   }
@@ -102,21 +114,21 @@ export class UIController {
   /**
    * Hide the game root
    */
-  hideGameRoot(): void {
+  protected hideGameRoot(): void {
     this.setDisplay(this.gameRootId, 'none');
   }
 
   /**
    * Show the game root
    */
-  showGameRoot(): void {
+  protected showGameRoot(): void {
     this.setDisplay(this.gameRootId, 'block');
   }
 
   /**
    * Bind the start game button
    */
-  private bindStartButton(): void {
+  protected bindStartButton(): void {
     const btn = document.getElementById('btn-start-game');
     if (!btn) {
       return;
@@ -129,7 +141,7 @@ export class UIController {
   /**
    * Bind the cancel button
    */
-  private bindCancelButton(): void {
+  protected bindCancelButton(): void {
     const btn = document.getElementById('btn-cancel-game');
     if (!btn) {
       return;
@@ -142,7 +154,7 @@ export class UIController {
   /**
    * Bind the help button
    */
-  private bindHelpButton(): void {
+  protected bindHelpButton(): void {
     const btn = document.getElementById('btn-help-game');
     if (!btn) {
       return;
@@ -155,7 +167,7 @@ export class UIController {
   /**
    * Bind the back from help button
    */
-  private bindBackFromHelpButton(): void {
+  protected bindBackFromHelpButton(): void {
     const helpContainer = document.querySelector('.help-prompt');
     if (!helpContainer) {
       return;
@@ -172,7 +184,7 @@ export class UIController {
   /**
    * Clear all UI
    */
-  clear(): void {
+  public clear(): void {
     this.clearUIRoot();
   }
 
@@ -182,7 +194,7 @@ export class UIController {
    * @returns Object containing canvas and score elements
    * @throws Error if canvas element is not found or is not a canvas
    */
-  getGameElements(
+  public static getGameElements(
     canvasId: string
   ): {
     canvas: HTMLCanvasElement;

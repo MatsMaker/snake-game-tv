@@ -5,13 +5,13 @@ import { IMAAdPlayer } from './IMAAdPlayer';
  * Controls the ad flow and manages UI transitions
  */
 export class AdFlowController {
-  private adPlayer: IMAAdPlayer;
-  private safetyTimerId: number | null = null;
-  private revealTimeoutId: number | null = null;
-  private revealScheduled = false;
-  private adsBusy = false;
-  private adPlaying = false;
-  private gameStartResolve: (() => void) | null = null;
+  protected adPlayer: IMAAdPlayer;
+  protected safetyTimerId: number | null = null;
+  protected revealTimeoutId: number | null = null;
+  protected revealScheduled = false;
+  protected adsBusy = false;
+  protected adPlaying = false;
+  protected gameStartResolve: (() => void) | null = null;
 
   constructor() {
     this.adPlayer = new IMAAdPlayer();
@@ -21,7 +21,7 @@ export class AdFlowController {
   /**
    * Start the ad flow and return a Promise that resolves when ready to start game
    */
-  runAdFlow(): Promise<void> {
+  public runAdFlow(): Promise<void> {
     if (this.adsBusy) {
       return Promise.resolve();
     }
@@ -37,7 +37,7 @@ export class AdFlowController {
   /**
    * Reset the ad flow state
    */
-  reset(): void {
+  public reset(): void {
     this.adsBusy = false;
     this.revealScheduled = false;
     this.adPlaying = false;
@@ -53,14 +53,14 @@ export class AdFlowController {
   /**
    * Check if ads should be skipped (dev mode)
    */
-  private shouldSkipAds(): boolean {
+  protected shouldSkipAds(): boolean {
     return window.location?.search?.includes('nosnakeads=1') ?? false;
   }
 
   /**
    * Start the ad flow
    */
-  private startAdFlow(): void {
+  protected startAdFlow(): void {
     if (this.shouldSkipAds()) {
       console.log('Snake Ads: Skipping ads (dev mode)');
       this.setStatus('Ads skipped (dev).');
@@ -83,7 +83,7 @@ export class AdFlowController {
   /**
    * Run the video ad
    */
-  private runVideoAd(): void {
+  protected runVideoAd(): void {
     this.clearTimers();
     this.revealScheduled = false;
     this.adPlaying = false;
@@ -100,7 +100,7 @@ export class AdFlowController {
   /**
    * Setup callbacks for ad player events
    */
-  private setupAdPlayerCallbacks(): void {
+  protected setupAdPlayerCallbacks(): void {
     this.adPlayer.onAdLoaded = () => {
       // Ad loaded, waiting for start
     };
@@ -124,7 +124,7 @@ export class AdFlowController {
   /**
    * Schedule game reveal after delay
    */
-  private scheduleReveal(delayMs: number): void {
+  protected scheduleReveal(delayMs: number): void {
     if (this.revealScheduled) {
       return;
     }
@@ -141,7 +141,7 @@ export class AdFlowController {
   /**
    * Reveal the game and hide ad UI
    */
-  private revealGame(): void {
+  protected revealGame(): void {
     this.clearTimers();
     this.hideAdUI();
     this.showGameUI();
@@ -153,7 +153,7 @@ export class AdFlowController {
   /**
    * Start safety timeout to prevent infinite waiting
    */
-  private startSafetyTimeout(): void {
+  protected startSafetyTimeout(): void {
     this.safetyTimerId = window.setTimeout(() => {
       this.safetyTimerId = null;
       
@@ -171,7 +171,7 @@ export class AdFlowController {
   /**
    * Clear all timers
    */
-  private clearTimers(): void {
+  protected clearTimers(): void {
     this.clearSafetyTimer();
     this.cancelRevealTimer();
   }
@@ -179,7 +179,7 @@ export class AdFlowController {
   /**
    * Clear safety timeout
    */
-  private clearSafetyTimer(): void {
+  protected clearSafetyTimer(): void {
     if (this.safetyTimerId !== null) {
       window.clearTimeout(this.safetyTimerId);
       this.safetyTimerId = null;
@@ -189,7 +189,7 @@ export class AdFlowController {
   /**
    * Cancel reveal timer
    */
-  private cancelRevealTimer(): void {
+  protected cancelRevealTimer(): void {
     if (this.revealTimeoutId !== null) {
       window.clearTimeout(this.revealTimeoutId);
       this.revealTimeoutId = null;
@@ -199,7 +199,7 @@ export class AdFlowController {
   /**
    * Hide ad UI elements
    */
-  private hideAdUI(): void {
+  protected hideAdUI(): void {
     const uiRoot = document.getElementById(AD_CONFIG.DOM_IDS.UI_ROOT);
     if (uiRoot) {
       uiRoot.innerHTML = '';
@@ -209,7 +209,7 @@ export class AdFlowController {
   /**
    * Show game UI elements
    */
-  private showGameUI(): void {
+  protected showGameUI(): void {
     const gameRoot = document.getElementById(AD_CONFIG.DOM_IDS.GAME_ROOT);
     if (gameRoot) {
       gameRoot.style.display = 'block';
@@ -219,7 +219,7 @@ export class AdFlowController {
   /**
    * Resolve the game start promise
    */
-  private resolveGameStart(): void {
+  protected resolveGameStart(): void {
     if (this.gameStartResolve) {
       this.gameStartResolve();
       this.gameStartResolve = null;
@@ -229,7 +229,7 @@ export class AdFlowController {
   /**
    * Set status text in UI
    */
-  private setStatus(text: string): void {
+  protected setStatus(text: string): void {
     const el = document.getElementById(AD_CONFIG.DOM_IDS.AD_STATUS);
     if (el) {
       el.textContent = text;

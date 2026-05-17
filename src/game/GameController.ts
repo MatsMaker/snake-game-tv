@@ -3,17 +3,19 @@ import { GameRender } from './GameRender';
 import { TV_KEY_MAPPINGS, LG_WEBOS_REGISTER_KEYS } from '../config';
 
 export class GameController {
-  model: GameModel;
-  view: GameRender;
-  stepMs: number;
-  lastTick: number;
-  accum: number;
-  boundLoop: (now: number) => void;
-  boundKeydown: (e: KeyboardEvent) => void;
-  boundMouseDown: (e: MouseEvent) => void;
-  inputAttached: boolean;
-  loopActive: boolean;
-  onReturnToWelcome: (() => void) | null;
+
+  protected readonly model: GameModel;
+  protected readonly view: GameRender;
+  protected readonly stepMs: number;
+  protected lastTick: number;
+  protected accum: number;
+  protected boundLoop: (now: number) => void;
+  protected boundKeydown: (e: KeyboardEvent) => void;
+  protected boundMouseDown: (e: MouseEvent) => void;
+  protected inputAttached: boolean;
+  protected loopActive: boolean;
+
+  public onReturnToWelcome: (() => void) | null;
 
   constructor(model: GameModel, view: GameRender, stepMs: number = 120) {
     this.model = model;
@@ -29,7 +31,7 @@ export class GameController {
     this.onReturnToWelcome = null;
   }
 
-  onMouseDown(e: MouseEvent): void {
+  protected onMouseDown(e: MouseEvent): void {
     // TV remotes that send mouse events instead of keyboard events
     e.preventDefault();
     
@@ -47,7 +49,7 @@ export class GameController {
     }
   }
 
-  onKeydown(e: KeyboardEvent): void {
+  protected onKeydown(e: KeyboardEvent): void {
     const key = e.key;
     const keyCode = e.keyCode;
     
@@ -86,31 +88,31 @@ export class GameController {
     }
   }
 
-  private isLeftKey(key: string, keyCode: number): boolean {
+  protected isLeftKey(key: string, keyCode: number): boolean {
     const { LG_KEY_CODES } = TV_KEY_MAPPINGS;
     return key === 'ArrowLeft' || key === 'Left' || key === 'MediaRewind' || 
            key === 'ColorF0Red' || LG_KEY_CODES.LEFT.includes(keyCode);
   }
 
-  private isUpKey(key: string, keyCode: number): boolean {
+  protected isUpKey(key: string, keyCode: number): boolean {
     const { LG_KEY_CODES } = TV_KEY_MAPPINGS;
     return key === 'ArrowUp' || key === 'Up' || 
            key === 'ColorF1Green' || LG_KEY_CODES.UP.includes(keyCode);
   }
 
-  private isRightKey(key: string, keyCode: number): boolean {
+  protected isRightKey(key: string, keyCode: number): boolean {
     const { LG_KEY_CODES } = TV_KEY_MAPPINGS;
     return key === 'ArrowRight' || key === 'Right' || key === 'MediaFastForward' || 
            key === 'ColorF2Yellow' || LG_KEY_CODES.RIGHT.includes(keyCode);
   }
 
-  private isDownKey(key: string, keyCode: number): boolean {
+  protected isDownKey(key: string, keyCode: number): boolean {
     const { LG_KEY_CODES } = TV_KEY_MAPPINGS;
     return key === 'ArrowDown' || key === 'Down' || 
            key === 'ColorF3Blue' || LG_KEY_CODES.DOWN.includes(keyCode);
   }
 
-  loop(now: number): void {
+  protected loop(now: number): void {
     if (!this.loopActive) {
       return;
     }
@@ -127,11 +129,11 @@ export class GameController {
     window.requestAnimationFrame(this.boundLoop);
   }
 
-  pauseForMenu(): void {
+  protected pauseForMenu(): void {
     this.loopActive = false;
   }
 
-  start(): void {
+  public start(): void {
     this.loopActive = true;
     this.model.reset();
     this.lastTick = 0;
@@ -162,7 +164,7 @@ export class GameController {
     window.requestAnimationFrame(this.boundLoop);
   }
 
-  registerLGKeys(): void {
+  protected registerLGKeys(): void {
     // Backup LG webOS key registration (HTML should have done this already)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const w = window as any;
@@ -205,7 +207,7 @@ export class GameController {
    * Clean up event listeners and stop the game loop
    * CRITICAL: Call this before destroying the controller to prevent memory leaks
    */
-  destroy(): void {
+  public destroy(): void {
     this.pauseForMenu();
     
     if (this.inputAttached) {

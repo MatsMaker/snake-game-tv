@@ -1,16 +1,32 @@
 import { GameModel } from './GameModel';
 import { GameRender } from './GameRender';
 import { GameController } from './GameController';
-import type { GameOptions } from '../Application';
+
+/**
+ * Game-specific configuration options
+ */
+export interface GameOptions {
+  /** Cell size in pixels */
+  cell: number;
+  /** Number of columns in the grid */
+  cols: number;
+  /** Number of rows in the grid */
+  rows: number;
+  /** Game speed - milliseconds per step */
+  stepMs: number;
+  /** Initial snake length */
+  initialSnakeLength: number;
+}
 
 /**
  * Game initialization and lifecycle management
  * Encapsulates Model, View, and Controller setup
  */
 export class Game {
-  private model: GameModel;
-  private view: GameRender;
-  private controller: GameController;
+
+  protected model: GameModel;
+  protected view: GameRender;
+  protected controller: GameController;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -48,14 +64,14 @@ export class Game {
   /**
    * Start the game
    */
-  start(): void {
+  public start(): void {
     this.controller.start();
   }
 
   /**
    * Clean up game resources
    */
-  destroy(): void {
+  public destroy(): void {
     this.controller.destroy();
     this.model.clear();
   }

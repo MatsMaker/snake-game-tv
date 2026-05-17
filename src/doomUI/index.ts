@@ -3,4 +3,4 @@
  * UI management, rendering, and DOM element access
  */
 
-export { UIController } from './UIController';
+export { UIController, DoomUIOptions } from './UIController';

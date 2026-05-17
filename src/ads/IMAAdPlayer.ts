@@ -4,23 +4,23 @@ import { AD_CONFIG } from './AdConfig';
  * Handles Google IMA SDK integration for video ads
  */
 export class IMAAdPlayer {
-  private adDisplayContainer: google.ima.AdDisplayContainer | null = null;
-  private adsLoader: google.ima.AdsLoader | null = null;
-  private adsManager: google.ima.AdsManager | null = null;
-  private videoElement: HTMLVideoElement | null = null;
-  private adContainerElement: HTMLElement | null = null;
-  private isInitialized = false;
+  protected adDisplayContainer: google.ima.AdDisplayContainer | null = null;
+  protected adsLoader: google.ima.AdsLoader | null = null;
+  protected adsManager: google.ima.AdsManager | null = null;
+  protected videoElement: HTMLVideoElement | null = null;
+  protected adContainerElement: HTMLElement | null = null;
+  protected isInitialized = false;
 
   // Callbacks
-  onAdLoaded?: () => void;
-  onAdStarted?: () => void;
-  onAdComplete?: () => void;
-  onAdError?: (error: string) => void;
+  public onAdLoaded?: () => void;
+  public onAdStarted?: () => void;
+  public onAdComplete?: () => void;
+  public onAdError?: (error: string) => void;
 
   /**
    * Initialize IMA SDK with DOM elements
    */
-  initialize(): boolean {
+  public initialize(): boolean {
     if (this.isInitialized) {
       return true;
     }
@@ -62,7 +62,7 @@ export class IMAAdPlayer {
   /**
    * Request ads from Google
    */
-  requestAds(): boolean {
+  public requestAds(): boolean {
     if (!this.isInitialized && !this.initialize()) {
       return false;
     }
@@ -100,7 +100,7 @@ export class IMAAdPlayer {
   /**
    * Clean up and destroy IMA resources
    */
-  destroy(): void {
+  public destroy(): void {
     if (this.adsManager) {
       try {
         this.adsManager.destroy();
@@ -134,14 +134,14 @@ export class IMAAdPlayer {
   /**
    * Check if Google IMA SDK is available
    */
-  private isIMASDKAvailable(): boolean {
+  protected isIMASDKAvailable(): boolean {
     return !!window.google?.ima;
   }
 
   /**
    * Attach event listeners to ads loader
    */
-  private attachLoaderListeners(): void {
+  protected attachLoaderListeners(): void {
     if (!this.adsLoader) return;
 
     const google = window.google;
@@ -163,7 +163,7 @@ export class IMAAdPlayer {
   /**
    * Handle ads manager loaded event
    */
-  private handleAdsManagerLoaded = (event: google.ima.AdsManagerLoadedEvent): void => {
+  protected handleAdsManagerLoaded = (event: google.ima.AdsManagerLoadedEvent): void => {
     console.log('AdsManager loaded successfully');
     
     const google = window.google;
@@ -184,7 +184,7 @@ export class IMAAdPlayer {
   /**
    * Attach event listeners to ads manager
    */
-  private attachAdEventListeners(): void {
+  protected attachAdEventListeners(): void {
     if (!this.adsManager) return;
 
     const google = window.google;
@@ -226,7 +226,7 @@ export class IMAAdPlayer {
   /**
    * Start the ads manager
    */
-  private startAdsManager(): void {
+  protected startAdsManager(): void {
     if (!this.adsManager) return;
 
     const google = window.google;
@@ -250,7 +250,7 @@ export class IMAAdPlayer {
   /**
    * Handle ad loaded event
    */
-  private handleAdLoaded = (event: google.ima.AdEvent): void => {
+  protected handleAdLoaded = (event: google.ima.AdEvent): void => {
     const ad = event.getAd();
     if (!ad) {
       console.log('Ad LOADED event - no ad object');
@@ -272,7 +272,7 @@ export class IMAAdPlayer {
   /**
    * Handle ad started event
    */
-  private handleAdStarted = (): void => {
+  protected handleAdStarted = (): void => {
     console.log('Ad STARTED event fired - video is now playing!');
     this.onAdStarted?.();
   };
@@ -280,7 +280,7 @@ export class IMAAdPlayer {
   /**
    * Handle ad complete event
    */
-  private handleAdComplete = (): void => {
+  protected handleAdComplete = (): void => {
     console.log('Ad COMPLETE/SKIPPED event fired');
     this.onAdComplete?.();
   };
@@ -288,7 +288,7 @@ export class IMAAdPlayer {
   /**
    * Handle ad error event
    */
-  private handleAdError = (event: google.ima.AdErrorEvent): void => {
+  protected handleAdError = (event: google.ima.AdErrorEvent): void => {
     const error = event.getError();
     if (!error) {
       console.error('Ad error event with no error object');

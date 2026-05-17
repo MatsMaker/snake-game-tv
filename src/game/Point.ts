@@ -1,13 +1,21 @@
 export class Point {
-  x: number;
-  y: number;
+  protected _x: number;
+  protected _y: number;
 
   constructor(x: number, y: number) {
-    this.x = x;
-    this.y = y;
+    this._x = x;
+    this._y = y;
   }
 
-  equals(other: Point): boolean {
-    return this.x === other.x && this.y === other.y;
+  get x(): number {
+    return this._x;
+  }
+
+  get y(): number {
+    return this._y;
+  }
+
+  public equals(other: Point): boolean {
+    return this._x === other.x && this._y === other.y;
   }
 }

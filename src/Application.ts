@@ -1,35 +1,7 @@
 import { AdsManager } from './ads/AdsManager';
 import { DOM_IDS, GAME_CONFIG } from './config';
-import { UIController } from './doomUI';
-import { Game } from './game';
-
-/**
- * Game-specific configuration options
- */
-export interface GameOptions {
-  /** Cell size in pixels */
-  cell: number;
-  /** Number of columns in the grid */
-  cols: number;
-  /** Number of rows in the grid */
-  rows: number;
-  /** Game speed - milliseconds per step */
-  stepMs: number;
-  /** Initial snake length */
-  initialSnakeLength: number;
-}
-
-/**
- * UI-specific configuration options
- */
-export interface DoomUIOptions {
-  /** Canvas element ID */
-  canvasId: string;
-  /** Game root container ID */
-  gameRootId: string;
-  /** UI root container ID */
-  uiRootId: string;
-}
+import { UIController, DoomUIOptions } from './doomUI';
+import { Game, GameOptions } from './game';
 
 /**
  * Application initialization options
@@ -71,13 +43,13 @@ export interface ApplicationOptions {
  * Facade over Model + View + Controller: DOM wiring, ads bridge, welcome flow.
  */
 export class Application {
+
   protected gameOpts: GameOptions;
   protected uiOpts: DoomUIOptions;
-
-  private game: Game | null;
-  uiController: UIController | null;
+  protected game: Game | null;
+  protected uiController: UIController | null;
   protected adsManager: AdsManager | null;
-  private _playStarted: boolean;
+  protected playStarted: boolean;
 
   constructor(options: ApplicationOptions = {}) {
     // Game options
@@ -101,19 +73,10 @@ export class Application {
     this.game = null;
     this.uiController = null;
     this.adsManager = null;
-    this._playStarted = false;
+    this.playStarted = false;
   }
 
-  startFromAds(): void {
-    if (this._playStarted) {
-      return;
-    }
-    this._playStarted = true;
-    this.uiController?.showGame();
-    this.game?.start();
-  }
-
-  init(): void {
+  public init(): void {
     try {
       // Initialize UIController with callbacks
       this.uiController = new UIController(
@@ -130,7 +93,7 @@ export class Application {
       this.adsManager = new AdsManager();
 
       // Get canvas and score elements from UI controller
-      const { canvas, scoreElement } = this.uiController.getGameElements(
+      const { canvas, scoreElement } = UIController.getGameElements(
         this.uiOpts.canvasId
       );
 
@@ -158,7 +121,16 @@ export class Application {
     }
   }
 
-  onStartGame(): void {
+  protected startFromAds(): void {
+    if (this.playStarted) {
+      return;
+    }
+    this.playStarted = true;
+    this.uiController?.showGame();
+    this.game?.start();
+  }
+
+  protected onStartGame(): void {
     this.uiController?.showPreGameScreen();
     this.adsManager?.runAdsThenStartGame()
       .then(() => {
@@ -171,28 +143,28 @@ export class Application {
       });
   };
 
-  onCancelGame(): void {
+  protected onCancelGame(): void {
     this.uiController?.clear();
   };
 
-  onShowHelp(): void {
+  protected onShowHelp(): void {
     this.uiController?.showHelpScreen();
   };
 
-  onBackFromHelp(): void {
+  protected onBackFromHelp(): void {
     this.onReturnToWelcome();
   }
 
-  onReturnToWelcome(): void {
+  protected onReturnToWelcome(): void {
     this.adsManager?.resetAdsFlow();
     this.uiController?.showWelcomeScreen();
-    this._playStarted = false;
+    this.playStarted = false;
   }
 
   /**
    * Clean up resources and prevent memory leaks
    */
-  destroy(): void {
+  protected destroy(): void {
     this.game?.destroy();
     this.adsManager?.resetAdsFlow();
     this.uiController?.clear();

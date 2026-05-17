@@ -3,4 +3,4 @@
  * Core game logic, model, view, and controller
  */
 
-export { Game } from './Game';
+export { Game, GameOptions } from './Game';

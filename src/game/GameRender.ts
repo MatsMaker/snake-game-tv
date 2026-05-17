@@ -1,12 +1,13 @@
 import { GameModel } from './GameModel';
 
 export class GameRender {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-  scoreEl: HTMLElement | null;
-  cell: number;
-  cols: number;
-  rows: number;
+
+  protected readonly canvas: HTMLCanvasElement;
+  protected readonly ctx: CanvasRenderingContext2D;
+  protected readonly scoreEl: HTMLElement | null;
+  protected readonly cell: number;
+  protected readonly cols: number;
+  protected readonly rows: number;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -27,7 +28,7 @@ export class GameRender {
     this.rows = rows;
   }
 
-  render(model: GameModel): void {
+  public render(model: GameModel): void {
     const ctx = this.ctx;
     if (!model || !model.snake || !model.food) {
       return;
@@ -71,7 +72,7 @@ export class GameRender {
       ctx.font = '20px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
-        'Game over — press Backspace for start screen',
+        'Game over — press Backspace',
         this.canvas.width / 2,
         this.canvas.height / 2
       );
