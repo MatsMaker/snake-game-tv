@@ -6,7 +6,8 @@
   "scripts": {
     "build": "webpack --mode production",
     "dev": "webpack --mode development --watch",
-    "start": "webpack serve --mode development --open"
+    "start": "webpack serve --mode development --open",
+    "test:es5": "acorn --ecma5 dist/*.js"
   },
   "keywords": [
     "snake",
@@ -15,6 +16,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "acorn": "^8.14.0",
     "@babel/cli": "^7.28.6",
     "@babel/core": "^7.29.0",
     "@babel/preset-env": "^7.29.5",

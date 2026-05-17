@@ -51,6 +51,16 @@ npm run build
 
 The compiled game will be in the `dist/` directory, ready to deploy.
 
+### ES5 Compliance Test
+
+Verify that the production build complies with ES5 specification:
+
+```bash
+npm run test:es5
+```
+
+This ensures compatibility with older Smart TV browsers and platforms.
+
 ## How to Play
 
 1. Click **"Yes, start"** on the welcome screen
@@ -181,6 +191,18 @@ Extensive key code mapping for:
 
 ## Testing
 
+### Automated Tests
+
+Run ES5 compliance check on production builds:
+
+```bash
+npm run test:es5
+```
+
+This command validates that all JavaScript files in the `dist/` folder comply with ES5 specification, ensuring compatibility with older Smart TV browsers.
+
+### Manual Test Pages
+
 Test pages are available in `static/`:
 
 - `ad-test.html` - Test Google IMA ad integration
@@ -196,8 +218,9 @@ Contributions are welcome! Please ensure:
 
 1. TypeScript compiles without errors (`npm run build`)
 2. ESLint passes (no errors, warnings acceptable for console statements)
-3. Code follows existing patterns and architecture
-4. Add appropriate type definitions for new features
+3. ES5 compliance check passes (`npm run test:es5`) for TV platform compatibility
+4. Code follows existing patterns and architecture
+5. Add appropriate type definitions for new features
 
 - **Bundle size**: ~26 KiB (minified)
 - **Build time**: ~1.8 seconds
